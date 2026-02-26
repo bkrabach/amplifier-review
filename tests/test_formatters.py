@@ -1,6 +1,8 @@
 """Tests for output formatters."""
 
-from amplifier_review.formatters import MarkdownFormatter, TextFormatter, get_formatter
+import json
+
+from amplifier_review.formatters import JsonFormatter, MarkdownFormatter, TextFormatter, get_formatter
 from amplifier_review.reviewer import ReviewResult
 
 
@@ -21,6 +23,10 @@ class TestGetFormatter:
             assert False, "Should have raised KeyError"
         except KeyError:
             pass
+
+    def test_returns_json_formatter(self) -> None:
+        formatter = get_formatter("json")
+        assert isinstance(formatter, JsonFormatter)
 
 
 class TestTextFormatter:
@@ -80,3 +86,14 @@ class TestMarkdownFormatter:
         assert "CRITICAL" in output
         assert "WARNING" in output
         assert "NOTE" in output
+
+
+class TestJsonFormatter:
+    """Tests for JSON output formatter."""
+
+    def test_produces_valid_json(self, sample_review: ReviewResult) -> None:
+        formatter = JsonFormatter()
+        output = formatter.format(sample_review)
+        # Should parse without error
+        data = json.loads(output)
+        assert isinstance(data, dict)

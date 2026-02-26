@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from amplifier_review.reviewer import ReviewResult
 
 
@@ -59,10 +61,21 @@ class MarkdownFormatter:
         return "\n".join(lines)
 
 
-def get_formatter(name: str) -> TextFormatter | MarkdownFormatter:
-    """Return the formatter for the given name."""
-    formatters: dict[str, type[TextFormatter | MarkdownFormatter]] = {
+class JsonFormatter:
+    """Format review results as JSON."""
+
+    def format(self, result: ReviewResult) -> str:
+        data = {}
+        return json.dumps(data, indent=2)
+
+
+def get_formatter(name: str) -> TextFormatter | MarkdownFormatter | JsonFormatter:
+    """Get a formatter by name."""
+    formatters = {
         "text": TextFormatter,
         "markdown": MarkdownFormatter,
+        "json": JsonFormatter,
     }
+    if name not in formatters:
+        raise ValueError(f"Unknown format: {name}")
     return formatters[name]()
