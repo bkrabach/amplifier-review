@@ -159,3 +159,13 @@ APPROVE"""
         assert "Information Leakage in Error Handling" in call_args
         # Should NOT have the generic focus text for security
         assert "Focus particularly on: security" not in call_args
+
+    async def test_review_with_amplifier_conventions_focus_uses_generic_text(
+        self, reviewer_with_mock, mock_session
+    ):
+        """Non-security focus values should use generic focus text."""
+        await reviewer_with_mock.review("some diff", focus="amplifier-conventions")
+        call_args = mock_session.execute.call_args[0][0]
+        assert "Focus particularly on: amplifier-conventions" in call_args
+        # Should NOT have security-specific text
+        assert "Input Validation" not in call_args
