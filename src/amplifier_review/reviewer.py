@@ -164,7 +164,9 @@ class Reviewer:
         session = await self._prepared.create_session(session_id=f"review-{uuid4().hex[:8]}")
         try:
             prompt = f"Review this diff:\n\n```diff\n{diff}\n```"
-            if focus:
+            if focus == "security":
+                prompt += SECURITY_FOCUS_PROMPT
+            elif focus:
                 prompt += f"\n\nFocus particularly on: {focus}"
             response = await session.execute(prompt)
             return ReviewResult.parse(response)

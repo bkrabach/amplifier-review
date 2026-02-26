@@ -137,12 +137,25 @@ APPROVE"""
         assert "diff content here" in call_args
 
     async def test_review_with_focus_adds_to_prompt(self, reviewer_with_mock, mock_session):
-        await reviewer_with_mock.review("some diff", focus="security")
+        await reviewer_with_mock.review("some diff", focus="performance")
         call_args = mock_session.execute.call_args[0][0]
-        assert "security" in call_args
+        assert "performance" in call_args
         assert "Focus particularly on" in call_args
 
     async def test_review_without_focus_no_focus_text(self, reviewer_with_mock, mock_session):
         await reviewer_with_mock.review("some diff")
         call_args = mock_session.execute.call_args[0][0]
         assert "Focus particularly on" not in call_args
+
+    async def test_review_with_security_focus_uses_detailed_prompt(self, reviewer_with_mock, mock_session):
+        """Security focus should append SECURITY_FOCUS_PROMPT instead of generic focus text."""
+        await reviewer_with_mock.review("some diff", focus="security")
+        call_args = mock_session.execute.call_args[0][0]
+        assert "Input Validation" in call_args
+        assert "Authentication & Authorization Gaps" in call_args
+        assert "Hardcoded Secrets" in call_args
+        assert "Injection Vulnerabilities" in call_args
+        assert "Insecure File Operations" in call_args
+        assert "Information Leakage in Error Handling" in call_args
+        # Should NOT have the generic focus text for security
+        assert "Focus particularly on: security" not in call_args
