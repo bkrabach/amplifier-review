@@ -65,7 +65,8 @@ class JsonFormatter:
     """Format review results as JSON."""
 
     def format(self, result: ReviewResult) -> str:
-        pass
+        data = {}
+        return json.dumps(data, indent=2)
 
 
 def get_formatter(name: str) -> TextFormatter | MarkdownFormatter | JsonFormatter:
