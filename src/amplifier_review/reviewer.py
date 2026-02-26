@@ -7,6 +7,24 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
+SECURITY_FOCUS_PROMPT = """
+
+Focus your review on these security concerns:
+
+1. **Input Validation**: Check for missing or insufficient validation of user inputs, file paths, environment variables, or external data sources. Look for assumptions about input format or content that could be exploited.
+
+2. **Authentication & Authorization Gaps**: Identify missing authentication checks, authorization bypass opportunities, privilege escalation risks, or insecure credential handling.
+
+3. **Hardcoded Secrets**: Scan for API keys, passwords, tokens, encryption keys, or other sensitive data embedded directly in code or configuration files.
+
+4. **Injection Vulnerabilities**: Look for SQL injection, command injection, path traversal, LDAP injection, or other injection attack vectors where untrusted input flows into dangerous contexts without sanitization.
+
+5. **Insecure File Operations**: Check for unsafe file reading/writing, directory traversal vulnerabilities, missing permission checks, or operations on untrusted file paths.
+
+6. **Information Leakage in Error Handling**: Identify error messages that expose stack traces, internal paths, database schemas, version numbers, or other sensitive implementation details to users.
+
+For each security concern found, classify severity as CRITICAL (exploitable vulnerability), WARNING (potential security weakness), or NOTE (security best practice suggestion)."""
+
 
 @dataclass
 class Finding:
@@ -146,7 +164,9 @@ class Reviewer:
         session = await self._prepared.create_session(session_id=f"review-{uuid4().hex[:8]}")
         try:
             prompt = f"Review this diff:\n\n```diff\n{diff}\n```"
-            if focus:
+            if focus == "security":
+                prompt += SECURITY_FOCUS_PROMPT
+            elif focus:
                 prompt += f"\n\nFocus particularly on: {focus}"
             response = await session.execute(prompt)
             return ReviewResult.parse(response)
