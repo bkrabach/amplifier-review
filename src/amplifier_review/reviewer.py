@@ -158,7 +158,10 @@ class Reviewer:
         try:
             prompt = f"Review this diff:\n\n```diff\n{diff}\n```"
             if focus:
-                prompt += f"\n\nFocus particularly on: {focus}"
+                if focus == "security":
+                    prompt += SECURITY_FOCUS_PROMPT
+                else:
+                    prompt += f"\n\nFocus particularly on: {focus}"
             response = await session.execute(prompt)
             return ReviewResult.parse(response)
         finally:
