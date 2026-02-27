@@ -7,6 +7,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
+SECURITY_FOCUS_PROMPT = """
+
+Please pay special attention to security concerns:
+- Input validation and sanitization
+- Authentication/authorization gaps
+- Hardcoded secrets or credentials
+- SQL injection, XSS, or command injection patterns
+- Insecure file operations
+- Missing error handling that could leak information
+"""
+
 
 @dataclass
 class Finding:
@@ -147,7 +158,10 @@ class Reviewer:
         try:
             prompt = f"Review this diff:\n\n```diff\n{diff}\n```"
             if focus:
-                prompt += f"\n\nFocus particularly on: {focus}"
+                if focus == "security":
+                    prompt += SECURITY_FOCUS_PROMPT
+                else:
+                    prompt += f"\n\nFocus particularly on: {focus}"
             response = await session.execute(prompt)
             return ReviewResult.parse(response)
         finally:

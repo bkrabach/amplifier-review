@@ -137,12 +137,46 @@ APPROVE"""
         assert "diff content here" in call_args
 
     async def test_review_with_focus_adds_to_prompt(self, reviewer_with_mock, mock_session):
-        await reviewer_with_mock.review("some diff", focus="security")
+        await reviewer_with_mock.review("some diff", focus="performance")
         call_args = mock_session.execute.call_args[0][0]
-        assert "security" in call_args
+        assert "performance" in call_args
         assert "Focus particularly on" in call_args
 
     async def test_review_without_focus_no_focus_text(self, reviewer_with_mock, mock_session):
         await reviewer_with_mock.review("some diff")
         call_args = mock_session.execute.call_args[0][0]
         assert "Focus particularly on" not in call_args
+
+    async def test_security_focus_prompt_constant_exists(self):
+        """Verify SECURITY_FOCUS_PROMPT constant is defined."""
+        from amplifier_review.reviewer import SECURITY_FOCUS_PROMPT
+        assert isinstance(SECURITY_FOCUS_PROMPT, str)
+        assert len(SECURITY_FOCUS_PROMPT) > 0
+        # Check for key security terms
+        assert "Input validation" in SECURITY_FOCUS_PROMPT
+        assert "authentication" in SECURITY_FOCUS_PROMPT.lower()
+        assert "SQL injection" in SECURITY_FOCUS_PROMPT
+
+    async def test_security_focus_adds_security_prompt(self, reviewer_with_mock, mock_session):
+        """When focus='security', the security-specific prompt should be added."""
+        await reviewer_with_mock.review("some diff", focus="security")
+        call_args = mock_session.execute.call_args[0][0]
+        
+        # Security prompt should be present
+        from amplifier_review.reviewer import SECURITY_FOCUS_PROMPT
+        assert SECURITY_FOCUS_PROMPT in call_args
+        
+        # Generic focus text should NOT be present
+        assert "Focus particularly on: security" not in call_args
+
+    async def test_non_security_focus_unchanged(self, reviewer_with_mock, mock_session):
+        """When focus is not 'security', generic focus text should still work."""
+        await reviewer_with_mock.review("some diff", focus="performance")
+        call_args = mock_session.execute.call_args[0][0]
+        
+        # Generic focus text should be present
+        assert "Focus particularly on: performance" in call_args
+        
+        # Security prompt should NOT be present
+        from amplifier_review.reviewer import SECURITY_FOCUS_PROMPT
+        assert SECURITY_FOCUS_PROMPT not in call_args
