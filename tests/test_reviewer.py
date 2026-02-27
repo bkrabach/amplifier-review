@@ -146,3 +146,13 @@ APPROVE"""
         await reviewer_with_mock.review("some diff")
         call_args = mock_session.execute.call_args[0][0]
         assert "Focus particularly on" not in call_args
+
+    async def test_security_focus_prompt_constant_exists(self):
+        """Verify SECURITY_FOCUS_PROMPT constant is defined."""
+        from amplifier_review.reviewer import SECURITY_FOCUS_PROMPT
+        assert isinstance(SECURITY_FOCUS_PROMPT, str)
+        assert len(SECURITY_FOCUS_PROMPT) > 0
+        # Check for key security terms
+        assert "Input validation" in SECURITY_FOCUS_PROMPT
+        assert "authentication" in SECURITY_FOCUS_PROMPT.lower()
+        assert "SQL injection" in SECURITY_FOCUS_PROMPT

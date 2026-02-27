@@ -7,6 +7,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
+SECURITY_FOCUS_PROMPT = """
+
+Please pay special attention to security concerns:
+- Input validation and sanitization
+- Authentication/authorization gaps
+- Hardcoded secrets or credentials
+- SQL injection, XSS, or command injection patterns
+- Insecure file operations
+- Missing error handling that could leak information
+"""
+
 
 @dataclass
 class Finding:
