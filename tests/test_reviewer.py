@@ -168,3 +168,15 @@ APPROVE"""
         
         # Generic focus text should NOT be present
         assert "Focus particularly on: security" not in call_args
+
+    async def test_non_security_focus_unchanged(self, reviewer_with_mock, mock_session):
+        """When focus is not 'security', generic focus text should still work."""
+        await reviewer_with_mock.review("some diff", focus="performance")
+        call_args = mock_session.execute.call_args[0][0]
+        
+        # Generic focus text should be present
+        assert "Focus particularly on: performance" in call_args
+        
+        # Security prompt should NOT be present
+        from amplifier_review.reviewer import SECURITY_FOCUS_PROMPT
+        assert SECURITY_FOCUS_PROMPT not in call_args
